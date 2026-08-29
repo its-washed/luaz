@@ -1,14 +1,31 @@
 local math_utils = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] math_utils." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 function math_utils.clamp(value, min, max)
+  if type(value) ~= "number" or type(min) ~= "number" or type(max) ~= "number" then
+    handle_error("clamp", "All arguments must be numbers, got " .. type(value) .. ", " .. type(min) .. ", " .. type(max), "Pass three numbers, e.g. math_utils.clamp(5, 0, 10)")
+    return nil
+  end
   return math.max(min, math.min(max, value))
 end
 
 function math_utils.lerp(a, b, t)
+  if type(a) ~= "number" or type(b) ~= "number" or type(t) ~= "number" then
+    handle_error("lerp", "All arguments must be numbers", "Pass three numbers, e.g. math_utils.lerp(0, 10, 0.5)")
+    return nil
+  end
   return a + (b - a) * t
 end
 
 function math_utils.round(n)
+  if type(n) ~= "number" then
+    handle_error("round", "Expected a number, got " .. type(n), "Pass a number, e.g. math_utils.round(3.7)")
+    return nil
+  end
   return math.floor(n + 0.5)
 end
 
@@ -22,10 +39,26 @@ function math_utils.average(...)
 end
 
 function math_utils.random_int(min, max)
+  if type(min) ~= "number" or type(max) ~= "number" then
+    handle_error("random_int", "Expected 'min' and 'max' to be numbers", "Pass two numbers, e.g. math_utils.random_int(1, 10)")
+    return nil
+  end
+  if min > max then
+    handle_error("random_int", "'min' (" .. min .. ") is greater than 'max' (" .. max .. ")", "Ensure min <= max")
+    return nil
+  end
   return math.random(min, max)
 end
 
 function math_utils.random_float(min, max)
+  if type(min) ~= "number" or type(max) ~= "number" then
+    handle_error("random_float", "Expected 'min' and 'max' to be numbers", "Pass two numbers, e.g. math_utils.random_float(1.0, 10.0)")
+    return nil
+  end
+  if min > max then
+    handle_error("random_float", "'min' (" .. min .. ") is greater than 'max' (" .. max .. ")", "Ensure min <= max")
+    return nil
+  end
   return math.random() * (max - min) + min
 end
 
@@ -82,20 +115,47 @@ function math_utils.product(...)
 end
 
 function math_utils.factorial(n)
+  if type(n) ~= "number" then
+    handle_error("factorial", "Expected a number, got " .. type(n), "Pass a non-negative integer, e.g. math_utils.factorial(5)")
+    return nil
+  end
+  if n < 0 then
+    handle_error("factorial", "Cannot compute factorial of negative number " .. n, "Pass a non-negative integer, e.g. math_utils.factorial(5)")
+    return nil
+  end
+  if n ~= math.floor(n) then
+    handle_error("factorial", "Expected an integer, got " .. n, "Pass a whole number, e.g. math_utils.factorial(5)")
+    return nil
+  end
   if n <= 1 then return 1 end
   return n * math_utils.factorial(n - 1)
 end
 
 function math_utils.percent(value, total)
-  if total == 0 then return 0 end
+  if type(value) ~= "number" or type(total) ~= "number" then
+    handle_error("percent", "Expected both arguments to be numbers", "Pass two numbers, e.g. math_utils.percent(3, 10)")
+    return 0
+  end
+  if total == 0 then
+    handle_error("percent", "Division by zero: 'total' is 0", "Pass a non-zero total")
+    return 0
+  end
   return (value / total) * 100
 end
 
 function math_utils.distance(x1, y1, x2, y2)
+  if type(x1) ~= "number" or type(y1) ~= "number" or type(x2) ~= "number" or type(y2) ~= "number" then
+    handle_error("distance", "All arguments must be numbers", "Pass four numbers, e.g. math_utils.distance(0, 0, 3, 4)")
+    return nil
+  end
   return math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
 end
 
 function math_utils.distance_3d(x1, y1, z1, x2, y2, z2)
+  if type(x1) ~= "number" or type(y1) ~= "number" or type(z1) ~= "number" or type(x2) ~= "number" or type(y2) ~= "number" or type(z2) ~= "number" then
+    handle_error("distance_3d", "All arguments must be numbers", "Pass six numbers, e.g. math_utils.distance_3d(0, 0, 0, 1, 1, 1)")
+    return nil
+  end
   return math.sqrt((x2 - x1)^2 + (y2 - y1)^2 + (z2 - z1)^2)
 end
 
@@ -158,6 +218,14 @@ function math_utils.standard_deviation(...)
 end
 
 function math_utils.normalize(value, min, max)
+  if type(value) ~= "number" or type(min) ~= "number" or type(max) ~= "number" then
+    handle_error("normalize", "All arguments must be numbers", "Pass three numbers, e.g. math_utils.normalize(5, 0, 10)")
+    return nil
+  end
+  if max == min then
+    handle_error("normalize", "Division by zero: 'min' and 'max' are equal (" .. min .. ")", "Pass different min and max values")
+    return 0
+  end
   return (value - min) / (max - min)
 end
 
@@ -192,6 +260,14 @@ function math_utils.abs(n)
 end
 
 function math_utils.sqrt(n)
+  if type(n) ~= "number" then
+    handle_error("sqrt", "Expected a number, got " .. type(n), "Pass a number, e.g. math_utils.sqrt(9)")
+    return nil
+  end
+  if n < 0 then
+    handle_error("sqrt", "Cannot compute square root of negative number " .. n, "Pass a non-negative number")
+    return nil
+  end
   return math.sqrt(n)
 end
 
@@ -200,7 +276,23 @@ function math_utils.pow(base, exp)
 end
 
 function math_utils.log(n, base)
+  if type(n) ~= "number" then
+    handle_error("log", "Expected 'n' to be a number, got " .. type(n), "Pass a number, e.g. math_utils.log(100, 10)")
+    return nil
+  end
+  if n <= 0 then
+    handle_error("log", "Cannot take logarithm of non-positive number " .. n, "Pass a positive number")
+    return nil
+  end
   base = base or math.e
+  if type(base) ~= "number" or base <= 0 then
+    handle_error("log", "'base' must be a positive number, got " .. tostring(base), "Pass a positive base, e.g. math_utils.log(100, 10)")
+    return nil
+  end
+  if base == 1 then
+    handle_error("log", "Base cannot be 1", "Use a base other than 1, e.g. math_utils.log(100, 10)")
+    return nil
+  end
   return math.log(n) / math.log(base)
 end
 
@@ -284,6 +376,14 @@ function math_utils.linear(x, m, b)
 end
 
 function math_utils.quadratic(a, b, c)
+  if type(a) ~= "number" or type(b) ~= "number" or type(c) ~= "number" then
+    handle_error("quadratic", "All arguments must be numbers", "Pass three numbers, e.g. math_utils.quadratic(1, -5, 6)")
+    return nil
+  end
+  if a == 0 then
+    handle_error("quadratic", "Leading coefficient 'a' is 0, making it not a quadratic equation", "Pass a non-zero 'a' value")
+    return nil
+  end
   local discriminant = b * b - 4 * a * c
   if discriminant < 0 then return nil end
   local sqrt_d = math.sqrt(discriminant)
@@ -302,26 +402,74 @@ function math_utils.slope(x1, y1, x2, y2)
 end
 
 function math_utils.area_of_circle(radius)
+  if type(radius) ~= "number" then
+    handle_error("area_of_circle", "Expected a number, got " .. type(radius), "Pass a number, e.g. math_utils.area_of_circle(5)")
+    return nil
+  end
+  if radius < 0 then
+    handle_error("area_of_circle", "Radius must be non-negative, got " .. radius, "Pass a non-negative number")
+    return nil
+  end
   return math.pi * radius * radius
 end
 
 function math_utils.circumference(radius)
+  if type(radius) ~= "number" then
+    handle_error("circumference", "Expected a number, got " .. type(radius), "Pass a number, e.g. math_utils.circumference(5)")
+    return nil
+  end
+  if radius < 0 then
+    handle_error("circumference", "Radius must be non-negative, got " .. radius, "Pass a non-negative number")
+    return nil
+  end
   return 2 * math.pi * radius
 end
 
 function math_utils.area_of_rectangle(width, height)
+  if type(width) ~= "number" or type(height) ~= "number" then
+    handle_error("area_of_rectangle", "Both arguments must be numbers", "Pass two numbers, e.g. math_utils.area_of_rectangle(4, 5)")
+    return nil
+  end
+  if width < 0 or height < 0 then
+    handle_error("area_of_rectangle", "Dimensions must be non-negative", "Pass non-negative numbers")
+    return nil
+  end
   return width * height
 end
 
 function math_utils.area_of_triangle(base, height)
+  if type(base) ~= "number" or type(height) ~= "number" then
+    handle_error("area_of_triangle", "Both arguments must be numbers", "Pass two numbers, e.g. math_utils.area_of_triangle(4, 5)")
+    return nil
+  end
+  if base < 0 or height < 0 then
+    handle_error("area_of_triangle", "Dimensions must be non-negative", "Pass non-negative numbers")
+    return nil
+  end
   return 0.5 * base * height
 end
 
 function math_utils.volume_of_sphere(radius)
+  if type(radius) ~= "number" then
+    handle_error("volume_of_sphere", "Expected a number, got " .. type(radius), "Pass a number, e.g. math_utils.volume_of_sphere(5)")
+    return nil
+  end
+  if radius < 0 then
+    handle_error("volume_of_sphere", "Radius must be non-negative, got " .. radius, "Pass a non-negative number")
+    return nil
+  end
   return (4 / 3) * math.pi * radius ^ 3
 end
 
 function math_utils.volume_of_cylinder(radius, height)
+  if type(radius) ~= "number" or type(height) ~= "number" then
+    handle_error("volume_of_cylinder", "Both arguments must be numbers", "Pass two numbers, e.g. math_utils.volume_of_cylinder(3, 10)")
+    return nil
+  end
+  if radius < 0 or height < 0 then
+    handle_error("volume_of_cylinder", "Dimensions must be non-negative", "Pass non-negative numbers")
+    return nil
+  end
   return math.pi * radius * radius * height
 end
 

@@ -1,5 +1,10 @@
 local types = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] types." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 types._type_map = {
   n = "nil",
   b = "boolean",
@@ -16,6 +21,10 @@ function types.type(value)
 end
 
 function types.is(value, expected_type)
+  if type(expected_type) ~= "string" then
+    handle_error("is", "Expected 'expected_type' to be a string, got " .. type(expected_type), "Pass a type string, e.g. types.is(x, 'number')")
+    return false
+  end
   return type(value) == expected_type
 end
 
@@ -89,6 +98,10 @@ function types.to_boolean(value)
 end
 
 function types.to_number(value, default)
+  if default ~= nil and type(default) ~= "number" then
+    handle_error("to_number", "Expected 'default' to be a number or nil, got " .. type(default), "Pass a number or omit it, e.g. types.to_number('42')")
+    return 0
+  end
   local n = tonumber(value)
   if n then return n end
   return default or 0
@@ -136,6 +149,10 @@ function types.same_type(a, b)
 end
 
 function types.coerce_number(value, fallback)
+  if fallback ~= nil and type(fallback) ~= "number" then
+    handle_error("coerce_number", "Expected 'fallback' to be a number or nil, got " .. type(fallback), "Pass a number or omit it, e.g. types.coerce_number('42')")
+    return 0
+  end
   if type(value) == "number" then return value end
   if type(value) == "string" then
     local n = tonumber(value)

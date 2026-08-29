@@ -1,10 +1,23 @@
 local time_utils = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] time_utils." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 function time_utils.now()
   return os.time()
 end
 
 function time_utils.sleep(seconds)
+  if type(seconds) ~= "number" then
+    handle_error("sleep", "Expected a number, got " .. type(seconds), "Pass a number in seconds, e.g. time_utils.sleep(1)")
+    return
+  end
+  if seconds < 0 then
+    handle_error("sleep", "'seconds' must be non-negative, got " .. seconds, "Pass a non-negative number")
+    return
+  end
   local start = os.clock()
   while os.clock() - start < seconds do end
 end
@@ -114,6 +127,14 @@ function time_utils.is_leap_year(year)
 end
 
 function time_utils.days_in_month(month, year)
+  if type(month) ~= "number" then
+    handle_error("days_in_month", "Expected 'month' to be a number, got " .. type(month), "Pass a month number (1-12), e.g. time_utils.days_in_month(2, 2024)")
+    return nil
+  end
+  if month < 1 or month > 12 then
+    handle_error("days_in_month", "Month must be between 1 and 12, got " .. month, "Pass a valid month number, e.g. time_utils.days_in_month(2, 2024)")
+    return nil
+  end
   local days = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
   year = year or tonumber(os.date("%Y"))
   if month == 2 and time_utils.is_leap_year(year) then
@@ -138,8 +159,16 @@ function time_utils.stopwatch()
 end
 
 function time_utils.age(birth_date)
+  if type(birth_date) ~= "number" then
+    handle_error("age", "Expected 'birth_date' to be a timestamp (number), got " .. type(birth_date), "Pass an os.time() value, e.g. time_utils.age(os.time())")
+    return nil
+  end
   local now = os.time()
   local diff = os.difftime(now, birth_date)
+  if diff < 0 then
+    handle_error("age", "'birth_date' is in the future", "Pass a past timestamp")
+    return nil
+  end
   return math.floor(diff / 31557600)
 end
 

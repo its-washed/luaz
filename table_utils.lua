@@ -1,6 +1,19 @@
 local table_utils = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] table_utils." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 function table_utils.map(t, fn)
+  if type(t) ~= "table" then
+    handle_error("map", "Expected 't' to be a table, got " .. type(t), "Pass a table and a function, e.g. table_utils.map({1,2,3}, function(x) return x*2 end)")
+    return {}
+  end
+  if type(fn) ~= "function" then
+    handle_error("map", "Expected 'fn' to be a function, got " .. type(fn), "Pass a function, e.g. table_utils.map({1,2,3}, function(x) return x*2 end)")
+    return {}
+  end
   local result = {}
   for i, v in ipairs(t) do
     result[i] = fn(v, i)
@@ -9,6 +22,14 @@ function table_utils.map(t, fn)
 end
 
 function table_utils.filter(t, fn)
+  if type(t) ~= "table" then
+    handle_error("filter", "Expected 't' to be a table, got " .. type(t), "Pass a table and a function, e.g. table_utils.filter({1,2,3}, function(x) return x > 1 end)")
+    return {}
+  end
+  if type(fn) ~= "function" then
+    handle_error("filter", "Expected 'fn' to be a function, got " .. type(fn), "Pass a function, e.g. table_utils.filter({1,2,3}, function(x) return x > 1 end)")
+    return {}
+  end
   local result = {}
   for i, v in ipairs(t) do
     if fn(v, i) then
@@ -19,6 +40,14 @@ function table_utils.filter(t, fn)
 end
 
 function table_utils.reduce(t, fn, initial)
+  if type(t) ~= "table" then
+    handle_error("reduce", "Expected 't' to be a table, got " .. type(t), "Pass a table, a function, and an initial value")
+    return nil
+  end
+  if type(fn) ~= "function" then
+    handle_error("reduce", "Expected 'fn' to be a function, got " .. type(fn), "Pass a function, e.g. table_utils.reduce({1,2,3}, function(a,b) return a+b end, 0)")
+    return nil
+  end
   local acc = initial
   for i, v in ipairs(t) do
     acc = fn(acc, v, i)
@@ -187,6 +216,14 @@ function table_utils.every(t, fn)
 end
 
 function table_utils.chunk(t, size)
+  if type(t) ~= "table" then
+    handle_error("chunk", "Expected 't' to be a table, got " .. type(t), "Pass a table and a size, e.g. table_utils.chunk({1,2,3,4}, 2)")
+    return {}
+  end
+  if type(size) ~= "number" or size <= 0 then
+    handle_error("chunk", "Expected 'size' to be a positive number, got " .. tostring(size), "Pass a positive number, e.g. table_utils.chunk({1,2,3,4}, 2)")
+    return {}
+  end
   local result = {}
   for i = 1, #t, size do
     local chunk = {}
@@ -224,6 +261,14 @@ function table_utils.count(t)
 end
 
 function table_utils.fill(n, value)
+  if type(n) ~= "number" then
+    handle_error("fill", "Expected 'n' to be a number, got " .. type(n), "Pass a count, e.g. table_utils.fill(5, 'a')")
+    return {}
+  end
+  if n < 0 then
+    handle_error("fill", "'n' must be non-negative, got " .. n, "Pass a non-negative number")
+    return {}
+  end
   local result = {}
   for i = 1, n do
     result[i] = value
@@ -232,6 +277,10 @@ function table_utils.fill(n, value)
 end
 
 function table_utils.range(start, finish, step)
+  if type(start) ~= "number" or type(finish) ~= "number" then
+    handle_error("range", "Expected 'start' and 'finish' to be numbers", "Pass numbers, e.g. table_utils.range(1, 10)")
+    return {}
+  end
   local result = {}
   step = step or (start <= finish and 1 or -1)
   if step > 0 then
@@ -282,6 +331,10 @@ function table_utils.shuffle(t)
 end
 
 function table_utils.sample(t, n)
+  if type(t) ~= "table" then
+    handle_error("sample", "Expected 't' to be a table, got " .. type(t), "Pass a table, e.g. table_utils.sample({1,2,3}, 2)")
+    return {}
+  end
   local shuffled = table_utils.shuffle(t)
   local result = {}
   for i = 1, math.min(n or 1, #shuffled) do

@@ -1,5 +1,10 @@
 local variables = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] variables." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 variables.basic_types = {
   nil_type = nil,
   boolean_type = true,
@@ -70,6 +75,10 @@ function variables.to_string(value)
 end
 
 function variables.to_number(value, base)
+  if base ~= nil and type(base) ~= "number" then
+    handle_error("to_number", "Expected 'base' to be a number or nil, got " .. type(base), "Pass a valid base (e.g. 10, 16) or omit it, e.g. variables.to_number('42')")
+    return 0
+  end
   local n = tonumber(value, base)
   return n or 0
 end
@@ -190,6 +199,10 @@ function variables.varargs(...)
 end
 
 function variables.global(name, value)
+  if type(name) ~= "string" then
+    handle_error("global", "Expected 'name' to be a string, got " .. type(name), "Pass a string name, e.g. variables.global('myVar', 42)")
+    return nil
+  end
   if value ~= nil then
     _G[name] = value
   end

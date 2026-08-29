@@ -1,5 +1,10 @@
 local io_utils = {}
 
+local function handle_error(func_name, error_msg, fix_msg)
+  print("[ERROR] io_utils." .. func_name .. ": " .. error_msg)
+  print("[FIX] " .. fix_msg)
+end
+
 function io_utils.read_file(path)
   local file, err = io.open(path, "r")
   if not file then return nil, err end
@@ -9,16 +14,38 @@ function io_utils.read_file(path)
 end
 
 function io_utils.write_file(path, content)
+  if type(path) ~= "string" then
+    handle_error("write_file", "Expected 'path' to be a string, got " .. type(path), "Pass a file path string, e.g. io_utils.write_file('file.txt', 'hello')")
+    return false
+  end
+  if type(content) ~= "string" then
+    handle_error("write_file", "Expected 'content' to be a string, got " .. type(content), "Pass a string, e.g. io_utils.write_file('file.txt', 'hello')")
+    return false
+  end
   local file, err = io.open(path, "w")
-  if not file then return false, err end
+  if not file then
+    handle_error("write_file", "Cannot open file '" .. path .. "' for writing: " .. tostring(err), "Check that the directory exists and you have write permissions")
+    return false, err
+  end
   file:write(content)
   file:close()
   return true
 end
 
 function io_utils.append_file(path, content)
+  if type(path) ~= "string" then
+    handle_error("append_file", "Expected 'path' to be a string, got " .. type(path), "Pass a file path string, e.g. io_utils.append_file('file.txt', 'line')")
+    return false
+  end
+  if type(content) ~= "string" then
+    handle_error("append_file", "Expected 'content' to be a string, got " .. type(content), "Pass a string, e.g. io_utils.append_file('file.txt', 'line')")
+    return false
+  end
   local file, err = io.open(path, "a")
-  if not file then return false, err end
+  if not file then
+    handle_error("append_file", "Cannot open file '" .. path .. "' for appending: " .. tostring(err), "Check that the file or directory exists and you have write permissions")
+    return false, err
+  end
   file:write(content)
   file:close()
   return true
@@ -73,7 +100,12 @@ end
 
 function io_utils.read_stdin_number()
   local input = io.read()
-  return tonumber(input)
+  local n = tonumber(input)
+  if n == nil then
+    handle_error("read_stdin_number", "Input '" .. tostring(input) .. "' is not a valid number", "Enter a valid number from stdin")
+    return nil
+  end
+  return n
 end
 
 function io_utils.prompt(question)
@@ -121,6 +153,16 @@ end
 
 function io_utils.join_paths(...)
   local parts = {...}
+  if #parts == 0 then
+    handle_error("join_paths", "No path parts provided", "Pass at least one path string, e.g. io_utils.join_paths('home', 'user', 'file.txt')")
+    return ""
+  end
+  for i, part in ipairs(parts) do
+    if type(part) ~= "string" then
+      handle_error("join_paths", "Argument " .. i .. " is not a string, got " .. type(part), "All arguments must be strings")
+      return ""
+    end
+  end
   local result = parts[1]
   for i = 2, #parts do
     local sep = result:match("[\\/]$") and "" or "/"
